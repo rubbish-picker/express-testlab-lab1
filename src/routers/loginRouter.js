@@ -1,7 +1,7 @@
 import express from 'express';
-import { sendTelCode, verifyTelCode } from '../controllers/loginController.js';
+import { sendTelCodeRequest, verifyTelCodeRequest } from '../controllers/loginController.js';
 
 export const router = express.Router();
 
-router.post('/sendTelCode', sendTelCode);
-router.post('/verifyTelCode', verifyTelCode);
+router.post('/sendTelCode', sendTelCodeRequest);
+router.post('/verifyTelCode', verifyTelCodeRequest);
