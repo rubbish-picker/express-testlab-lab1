@@ -1,9 +1,7 @@
-# .gitignore 文件内容示例
-
 # 忽略 .env 文件
 .env
 
-# 忽略所有以 .env 开头的文件（例如 .env.local, .env.production）
+# 忽略所有以 .env 开头的文件
 .env*
 
 node_modules/
