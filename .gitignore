@@ -1,8 +1,7 @@
-# 忽略 .env 文件
 .env
-
-# 忽略所有以 .env 开头的文件
 .env*
+
+eslint.config.mjs
 
 node_modules/
 *.log
