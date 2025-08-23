@@ -44,7 +44,7 @@ export async function sendTelCodeRequest(req, res) {
   }
 
   let lastCodeEntry = await TelCode.findOne({ tel });
-  
+
   // Limit to one code request per minute
   if (lastCodeEntry&& (Date.now() - lastCodeEntry.updateAt) < 60000) {
     return res.status(429).send({ message: "Please wait before requesting a new code" });
