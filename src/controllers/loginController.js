@@ -1,7 +1,9 @@
 import tencentcloud from "tencentcloud-sdk-nodejs";
 import dotenv from "dotenv";
-import { TelCode } from "../models/telcodeModel";
+import { TelCode } from "../models/telCodeModel.js";
 dotenv.config();
+
+const telCodeSendInterval = 60 * 0; // 1 minute
 
 const telCodeClient = tencentcloud.sms.v20210111.Client;
 const telCodeClientConfig = {
@@ -22,7 +24,7 @@ async function sendTelCodeByTencent(tel, code) {
   const params = {
     PhoneNumberSet: [`+86${tel}`],
     SmsSdkAppId: "1400917162",
-    SignName: "TestName",
+    SignName: "陵水鸿知源",
     TemplateId: "2181893",
     TemplateParamSet: [code],
   };
@@ -46,7 +48,7 @@ export async function sendTelCodeRequest(req, res) {
   let lastCodeEntry = await TelCode.findOne({ tel });
 
   // Limit to one code request per minute
-  if (lastCodeEntry&& (Date.now() - lastCodeEntry.updateAt) < 60000) {
+  if (lastCodeEntry&& (Date.now() - lastCodeEntry.updateAt) < telCodeSendInterval) {
     return res.status(429).send({ message: "Please wait before requesting a new code" });
   }
 
