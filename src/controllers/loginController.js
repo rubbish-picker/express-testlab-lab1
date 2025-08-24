@@ -33,6 +33,9 @@ async function sendTelCodeByTencent(tel, code) {
   try {
     const data = await client.SendSms(params);
     console.log("sendTelCodeByTencent success:", data);
+    if (data.SendStatusSet[0].Code !== "Ok") {
+      throw new Error(`Failed to send SMS: ${data.SendStatusSet[0].Message}`);
+    }
     return data;
   } catch (err) {
     console.error("sendTelCodeByTencent error:", err);
@@ -92,5 +95,5 @@ export async function verifyTelCodeRequest(req, res) {
 
   // must login user first then generate token, because lastlogin time determines token validity
   const jwtToken = await generateToken(user);
-  res.send({ message: "Login successful", token: jwtToken, user: { id: user._id, name: user.name, tel: user.tel } }).status(200);
+  res.send({ message: "Login successful", token: jwtToken, user: {name: user.name, tel: user.tel } }).status(200);
 }

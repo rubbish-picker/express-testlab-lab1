@@ -1,4 +1,4 @@
-import { verifyToken } from "../utils/jsonWebToken";
+import { verifyToken } from "../utils/jsonWebToken.js";
 
 export async function loginCheck(req, res, next) {
     const authHeader = req.headers['authorization'];
@@ -13,7 +13,9 @@ export async function loginCheck(req, res, next) {
         if(!decoded) {
             return res.status(401).send({ message: "Invalid or expired token" });
         }
-
+        if(!req.body) {
+            req.body = {};
+        }
         req.body.user = decoded;
         next();
     } catch (err) {

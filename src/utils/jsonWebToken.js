@@ -15,7 +15,7 @@ export async function generateToken(user) {
 export async function verifyToken(token) {
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const {tel, userId, exp} = payload;
+    const {tel, userId, iat} = payload;
     const user = await User.findById(userId);
     if (!user || user.tel !== tel) {
         throw new Error("Invalid token: user not found or tel changed");
@@ -23,7 +23,7 @@ export async function verifyToken(token) {
 
     // Check if token is expired due to another login
     //plus 1 second because lastlogin time uses miliseconds while exp in seconds
-    if((exp+1) * 1000 < user.lastLogin.getTime()) {
+    if((iat+1) * 1000 < user.lastLogin.getTime()) {
         throw new Error("Token expired due to anotherLogin");
     }
     
