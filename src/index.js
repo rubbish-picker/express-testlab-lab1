@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import { router as loginRouter } from './routers/loginRouter.js';
 import db from './utils/mongodb.js';
+import { loginCheck } from './authentication/authenticateToken.js';
 
 const app = express();
 dotenv.config();
@@ -14,8 +15,12 @@ app.use(express.json());
 app.use('/api/login', loginRouter);
 
 app.get('/', (req, res) => {
-  res.send('Hello World!');
+  res.send('Hello World!').status(200);
 });
+
+app.get('/testProtectedRoute', loginCheck,(req, res) => {
+  res.send(req.body.user).status(200);
+})
 
 db.connect().then(() => {
   console.log('Database connected successfully'); 

@@ -1,9 +1,11 @@
 import tencentcloud from "tencentcloud-sdk-nodejs";
 import dotenv from "dotenv";
 import { TelCode } from "../models/telCodeModel.js";
-dotenv.config();
+import { User } from "../models/userModel.js";
+import {telCodeSendInterval, telCodeExpirationTime} from "../config.js";
+import { generateToken } from "../utils/jsonWebToken.js";
 
-const telCodeSendInterval = 60 * 0; // 1 minute
+dotenv.config();
 
 const telCodeClient = tencentcloud.sms.v20210111.Client;
 const telCodeClientConfig = {
@@ -48,7 +50,7 @@ export async function sendTelCodeRequest(req, res) {
   let lastCodeEntry = await TelCode.findOne({ tel });
 
   // Limit to one code request per minute
-  if (lastCodeEntry&& (Date.now() - lastCodeEntry.updateAt) < telCodeSendInterval) {
+  if (lastCodeEntry&& (Date.now() - lastCodeEntry.updatedAt) < telCodeSendInterval) {
     return res.status(429).send({ message: "Please wait before requesting a new code" });
   }
 
@@ -58,7 +60,7 @@ export async function sendTelCodeRequest(req, res) {
     await sendTelCodeByTencent(tel, code);
     await TelCode.findOneAndUpdate(
       { tel },
-      { code, updateAt: Date.now() },
+      { code, updatedAt: Date.now(), codeUsed: false },
       { upsert: true, new: true }
     );
     res.send({ message: "Verification code sent successfully" });
@@ -67,6 +69,28 @@ export async function sendTelCodeRequest(req, res) {
   }
 }
 
-export function verifyTelCodeRequest(req, res) {
-  res.send('Verify telephone code');
+export async function verifyTelCodeRequest(req, res) {
+  const { tel, code, name } = req.body;
+  if (!tel || !code) {
+    return res.status(400).send({ message: "Telephone number and code are required" });
+  }
+
+  let telCodeEntry = await TelCode.findOneAndUpdate({ tel, code, codeUsed: false, updatedAt: { $gt: Date.now() - telCodeExpirationTime } }, 
+  { codeUsed: true }, { new: true }); 
+
+  if (!telCodeEntry) {
+    return res.status(400).send({ message: "Invalid or expired verification code" });
+  }
+
+  let user = await User.findOne({ tel });
+  if (!user) {
+    user = new User({ tel, name: name || `User${tel}`, createdAt: Date.now(), lastLogin: Date.now() });
+  } else {
+    user.lastLogin = Date.now();
+  }
+  await user.save();
+
+  // must login user first then generate token, because lastlogin time determines token validity
+  const jwtToken = await generateToken(user);
+  res.send({ message: "Login successful", token: jwtToken, user: { id: user._id, name: user.name, tel: user.tel } }).status(200);
 }

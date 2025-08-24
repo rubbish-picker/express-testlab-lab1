@@ -3,11 +3,12 @@ import mongoose from "mongoose";
 const telCodeSchema = new mongoose.Schema({
     tel: { type: String, required: true, unique: true },
     code: { type: String, required: true },
-    updateAt: { type: Date, default: Date.now, expires: 300 }, // Code expires after 5 minutes
+    codeUsed: { type: Boolean, default: false },
+    updatedAt: { type: Date, default: Date.now},
 });
 
 telCodeSchema.pre("save", function (next) {
-  this.updateAt = Date.now();
+  this.updatedAt = Date.now();
   next();
 });
 
